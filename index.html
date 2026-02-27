@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MODIO — ROI Calculator Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  --blu:#1a2332; --blu2:#243044; --blu3:#2d3f5a; --blu4:#374f70;
+  --oro:#d4a574; --oro2:#e8c49a; --oro3:#b8895a; --oro4:#8a5c2e;
+  --white:#fff; --off:#f4f6f9; --off2:#e8edf4;
+  --gray:#7a8ba8; --gray2:#c5cfe0; --gray3:#f0f3f8;
+  --green:#27ae60; --green2:#d4f5e3; --red:#c0392b; --red2:#fde8e6;
+  --orange:#e67e22; --orange2:#fef0e3;
+  --sidebar:236px; --hdr:60px;
+  --radius:10px; --shadow:0 2px 16px rgba(26,35,50,0.10);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--off);color:var(--blu);min-height:100vh;overflow-x:hidden;}
+
+/* ── HEADER ── */
+header{position:fixed;top:0;left:0;right:0;height:var(--hdr);background:var(--blu);display:flex;align-items:center;padding:0 20px;z-index:200;gap:20px;border-bottom:1px solid var(--blu3);}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--oro);letter-spacing:.1em;flex-shrink:0;line-height:1;}
+.logo small{display:block;color:var(--gray);font-size:9px;letter-spacing:.18em;font-weight:400;margin-top:1px;}
+.hdr-company{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;}
+.hdr-company label{color:var(--gray);font-size:11px;letter-spacing:.12em;white-space:nowrap;}
+#companyName{background:transparent;border:none;border-bottom:1.5px solid var(--blu3);color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;padding:3px 10px;width:200px;text-align:center;transition:border-color .2s;}
+#companyName:focus{outline:none;border-bottom-color:var(--oro);}
+#companyName::placeholder{color:var(--gray);font-style:italic;}
+.hdr-right{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.hdr-date{color:var(--gray);font-size:11px;}
+.btn-pdf{background:var(--oro);color:var(--blu);border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:.08em;padding:7px 16px;border-radius:6px;cursor:pointer;transition:all .2s;}
+.btn-pdf:hover{background:var(--oro2);transform:translateY(-1px);}
+
+/* ── SIDEBAR ── */
+aside{position:fixed;top:var(--hdr);left:0;bottom:0;width:var(--sidebar);background:var(--blu);padding:18px 0 24px;overflow-y:auto;border-right:1px solid var(--blu3);z-index:100;}
+.sb-label{color:var(--gray);font-size:9px;letter-spacing:.18em;padding:0 16px;margin-bottom:6px;margin-top:18px;text-transform:uppercase;}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;border-left:3px solid transparent;color:var(--gray);font-size:12.5px;transition:all .18s;position:relative;}
+.nav:hover{color:#fff;background:rgba(255,255,255,.04);}
+.nav.active{color:#fff;background:rgba(212,165,116,.09);border-left-color:var(--oro);}
+.nav .ni{font-size:15px;flex-shrink:0;width:20px;display:flex;align-items:center;justify-content:center;}
+.nav .ni svg{width:16px;height:16px;stroke:currentColor;}
+.nav .nt{line-height:1.3;}
+.nav .ns{font-size:10px;color:var(--gray);display:block;}
+.nav.active .ns{color:var(--oro);opacity:.85;}
+.nav-div{height:1px;background:var(--blu3);margin:12px 16px;}
+.nav-sum{background:rgba(212,165,116,.07);border:1px solid rgba(212,165,116,.18);border-left:3px solid transparent;margin:14px 10px 0;border-radius:8px;padding:12px 12px;}
+.nav-sum.active{background:rgba(212,165,116,.16);border-left-color:var(--oro);}
+
+/* ── MAIN ── */
+main{margin-left:var(--sidebar);margin-top:var(--hdr);min-height:calc(100vh - var(--hdr));padding:28px;}
+.panel{display:none;animation:fadeUp .28s ease;}
+.panel.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PANEL HEADER ── */
+.ph{margin-bottom:22px;}
+.ph h1{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--blu);margin-bottom:3px;}
+.ph p{color:var(--gray);font-size:13px;}
+
+/* ── METHODOLOGY BOX ── */
+.method{background:#fff;border:1px solid var(--off2);border-radius:var(--radius);margin-bottom:20px;overflow:hidden;}
+.method-toggle{display:flex;align-items:center;gap:10px;padding:12px 18px;cursor:pointer;user-select:none;transition:background .15s;}
+.method-toggle:hover{background:var(--gray3);}
+.method-toggle .mt-icon{font-size:14px;}
+.method-toggle .mt-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--gray);text-transform:uppercase;}
+.method-toggle .mt-arrow{margin-left:auto;color:var(--gray);font-size:11px;transition:transform .2s;}
+.method-toggle.open .mt-arrow{transform:rotate(180deg);}
+.method-body{display:none;padding:0 18px 16px;border-top:1px solid var(--off2);}
+.method-body.open{display:block;}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+.mitem{background:var(--gray3);border-radius:8px;padding:12px 14px;}
+.mitem .mi-label{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--gray);text-transform:uppercase;margin-bottom:5px;}
+.mitem .mi-formula{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--blu);margin-bottom:4px;}
+.mitem .mi-why{font-size:11px;color:var(--gray);line-height:1.55;}
+.method-note{margin-top:12px;padding:10px 14px;background:rgba(212,165,116,.08);border-radius:8px;font-size:11.5px;color:var(--blu3);line-height:1.6;border-left:3px solid var(--oro);}
+
+/* ── LAYOUT ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+
+/* ── INPUT CARD ── */
+.icard{background:#fff;border-radius:var(--radius);padding:20px;border:1px solid var(--off2);box-shadow:var(--shadow);}
+.icard-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--gray);text-transform:uppercase;margin-bottom:16px;}
+.ig{margin-bottom:16px;}
+.ig:last-child{margin-bottom:0;}
+.il{font-size:12.5px;font-weight:500;color:var(--blu);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.iv{font-family:'Syne',sans-serif;font-weight:700;color:var(--oro3);font-size:13px;}
+input[type=range]{width:100%;height:4px;background:var(--off2);outline:none;border:none;border-radius:2px;cursor:pointer;-webkit-appearance:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;background:var(--oro);border-radius:50%;cursor:pointer;box-shadow:0 2px 8px rgba(212,165,116,.4);transition:transform .15s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25);}
+select,input[type=number],input[type=text].iinput{width:100%;padding:9px 12px;border:1.5px solid var(--off2);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--blu);background:var(--off);transition:border-color .2s;outline:none;}
+select:focus,input[type=number]:focus,input[type=text].iinput:focus{border-color:var(--oro);background:#fff;}
+
+/* ── OUTPUT CARDS ── */
+.ocard{background:var(--blu);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden;}
+.ocard::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,rgba(212,165,116,.12),transparent 70%);}
+.ocard .oc-icon{font-size:17px;margin-bottom:6px;display:flex;align-items:center;}
+.ocard .oc-icon svg{width:18px;height:18px;stroke:var(--oro);opacity:.7;}
+.ocard .oc-label{font-size:10px;color:var(--gray);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;}
+.ocard .oc-value{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--oro);line-height:1.1;}
+.ocard .oc-value.g{color:var(--green);}
+.ocard .oc-value.r{color:#e55;}
+.ocard .oc-sub{font-size:11px;color:var(--gray);margin-top:3px;}
+
+/* ── ROI SCENARIO BOX ── */
+.roi-box{background:#fff;border-radius:var(--radius);border:1px solid var(--off2);padding:18px 20px;box-shadow:var(--shadow);margin-top:14px;}
+.roi-box-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--gray);text-transform:uppercase;margin-bottom:14px;}
+.roi-scenarios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.roi-sc{border-radius:8px;padding:12px 14px;text-align:center;}
+.roi-sc.pessim{background:var(--red2);border:1.5px solid #f5c6c3;}
+.roi-sc.medio{background:var(--orange2);border:1.5px solid #f8d9b8;}
+.roi-sc.ottim{background:var(--green2);border:1.5px solid #a8e6c6;}
+.roi-sc .rs-label{font-size:10px;font-weight:600;letter-spacing:.08em;margin-bottom:6px;text-transform:uppercase;}
+.roi-sc.pessim .rs-label{color:var(--red);}
+.roi-sc.medio .rs-label{color:var(--orange);}
+.roi-sc.ottim .rs-label{color:var(--green);}
+.roi-sc .rs-pct{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;line-height:1;}
+.roi-sc.pessim .rs-pct{color:var(--red);}
+.roi-sc.medio .rs-pct{color:var(--orange);}
+.roi-sc.ottim .rs-pct{color:var(--green);}
+.roi-sc .rs-desc{font-size:10px;color:var(--gray);margin-top:4px;line-height:1.4;}
+.roi-note{margin-top:12px;font-size:11.5px;color:var(--gray);line-height:1.6;padding:10px 14px;background:var(--gray3);border-radius:8px;}
+
+/* ── DYNAMIC PHRASE ── */
+.phrase{background:linear-gradient(135deg,var(--blu),var(--blu2));border:1px solid rgba(212,165,116,.25);border-radius:var(--radius);padding:16px 20px;color:#fff;font-size:13px;line-height:1.75;font-style:italic;margin-top:14px;position:relative;}
+.phrase::before{content:'"';font-family:'Syne',sans-serif;font-size:52px;color:var(--oro);opacity:.25;position:absolute;top:-6px;left:14px;line-height:1;}
+
+/* ── GAUGE ── */
+.gauge-wrap{text-align:center;padding:16px;}
+.k-breakdown{background:#0d1824;border:1px solid #1e2e42;border-radius:10px;padding:16px;margin-bottom:12px;display:none;}
+.k-breakdown.visible{display:block;}
+.k-bd-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gray);margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.k-bd-section{margin-bottom:16px;}
+.k-bd-section:last-child{margin-bottom:0;}
+.k-bd-section-title{font-size:12px;font-weight:700;color:var(--oro);margin-bottom:8px;display:flex;align-items:center;gap:5px;padding-bottom:5px;border-bottom:1px solid #1e2e42;}
+.k-bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0;font-size:12px;}
+.k-bd-row-label{color:var(--gray);flex:1;line-height:1.4;}
+.k-bd-row-formula{color:#5a6f8a;font-size:10.5px;font-style:italic;white-space:nowrap;}
+.k-bd-row-val{color:#c8d6e8;font-weight:600;white-space:nowrap;min-width:80px;text-align:right;}
+.k-bd-row-val.r{color:#e87070;}
+.k-bd-sep{border:none;border-top:1px solid #1e2e42;margin:6px 0;}
+.k-bd-total{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#111e2e;border-radius:6px;margin-top:6px;}
+.k-bd-total-label{font-size:12px;font-weight:700;color:#c8d6e8;}
+.k-bd-total-val{font-size:15px;font-weight:800;color:#e87070;}
+.k-bd-total-val.g{color:var(--green);}
+.k-bd-grand{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#1a0d0d;border:1px solid #5a2020;border-radius:7px;margin-top:8px;}
+.k-bd-grand-label{font-size:13px;font-weight:700;color:#c8d6e8;}
+.k-bd-grand-val{font-size:18px;font-weight:800;color:#e55;}
+.gauge-svg-wrap{display:inline-block;position:relative;}
+.gauge-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--gray);margin-top:4px;padding:0 8px;}
+.gauge-result-label{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-top:6px;}
+.gauge-result-label.g{color:var(--green);}
+.gauge-result-label.o{color:var(--orange);}
+.gauge-result-label.r{color:#e55;}
+.gauge-result-desc{font-size:12px;color:var(--gray);margin-top:3px;}
+
+/* ── SUMMARY ── */
+.sum-hdr{background:var(--blu);border-radius:var(--radius) var(--radius) 0 0;padding:22px 26px;}
+.sum-hdr h2{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--oro);margin-bottom:3px;}
+.sum-hdr p{color:var(--gray);font-size:12px;}
+.sum-body{background:#fff;border:1px solid var(--off2);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:24px;}
+.sum-sec{margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid var(--off2);}
+.sum-sec:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.sum-sec-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--blu);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12.5px;}
+.sum-row .sl{color:var(--gray);}
+.sum-row .sv{font-weight:600;font-family:'Syne',sans-serif;font-size:13px;}
+.sv.pos{color:var(--green);}
+.sv.neg{color:#e55;}
+.sv.gld{color:var(--oro3);}
+.sum-total{background:var(--blu);border-radius:var(--radius);padding:20px 24px;margin-top:20px;}
+.sum-total h3{font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.16em;color:var(--gray);margin-bottom:14px;text-transform:uppercase;}
+.tot-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--blu3);}
+.tot-row:last-child{border-bottom:none;}
+.tot-row .tl{color:var(--gray);font-size:12px;}
+.tot-row .tv{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--oro);}
+.sum-roi-scenarios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;}
+.sum-cta{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;}
+.btn-prim{flex:1;min-width:160px;background:var(--oro);color:var(--blu);border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:.06em;padding:13px 20px;border-radius:8px;cursor:pointer;transition:all .2s;}
+.btn-prim:hover{background:var(--oro2);transform:translateY(-2px);box-shadow:0 6px 20px rgba(212,165,116,.3);}
+.btn-sec{background:transparent;color:var(--gray);border:1.5px solid var(--off2);font-family:'Syne',sans-serif;font-weight:600;font-size:13px;padding:13px 20px;border-radius:8px;cursor:pointer;transition:all .2s;}
+.btn-sec:hover{border-color:var(--blu);color:var(--blu);}
+.nextsteps{background:rgba(212,165,116,.07);border:1px solid rgba(212,165,116,.22);border-radius:var(--radius);padding:16px 20px;margin-top:18px;}
+.nextsteps h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--blu);margin-bottom:7px;}
+.nextsteps p{font-size:12px;color:var(--gray);line-height:1.7;}
+.nextsteps a{color:var(--oro3);font-weight:600;}
+
+/* ── SCROLL ── */
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--blu3);border-radius:3px;}
+
+@media(max-width:1100px){.grid4{grid-template-columns:1fr 1fr;}.roi-scenarios{grid-template-columns:1fr;}}
+@media print{header,aside,.sum-cta{display:none!important;}main{margin:0!important;padding:16px!important;}.panel{display:block!important;}.panel:not(.active):not(#panel-summary){display:none!important;}body{background:#fff!important;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">MODIO<small>SISTEMA OPERATIVO AZIENDALE</small></div>
+  <div class="hdr-company">
+    <label>ANALISI PER:</label>
+    <input type="text" id="companyName" placeholder="Nome Azienda..." oninput="updateAllPhrases()">
+  </div>
+  <div class="hdr-right">
+    <span class="hdr-date" id="hdrDate"></span>
+    <button class="btn-pdf" onclick="exportPDF()">Esporta PDF</button>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="sb-label">Calcolatori</div>
+  <div class="nav active" onclick="showPanel('liberta',this)">
+    <span class="ni"><i data-lucide="unlock" style="width:16px;height:16px;"></i></span>
+    <div class="nt">Libertà<span class="ns">Valore ora netta</span></div>
+  </div>
+  <div class="nav" onclick="showPanel('onboarding',this)">
+    <span class="ni"><i data-lucide="users" style="width:16px;height:16px;"></i></span>
+    <div class="nt">Onboarding<span class="ns">Costo formazione</span></div>
+  </div>
+  <div class="nav" onclick="showPanel('scaling',this)">
+    <span class="ni"><i data-lucide="trending-up" style="width:16px;height:16px;"></i></span>
+    <div class="nt">Scaling<span class="ns">Fatturato perso</span></div>
+  </div>
+  <div class="nav" onclick="showPanel('valore',this)">
+    <span class="ni"><i data-lucide="building-2" style="width:16px;height:16px;"></i></span>
+    <div class="nt">Valore Aziendale<span class="ns">Multiplo EBITDA</span></div>
+  </div>
+  <div class="nav" onclick="showPanel('keyperson',this)">
+    <span class="ni"><i data-lucide="shield-alert" style="width:16px;height:16px;"></i></span>
+    <div class="nt">Key-Person Risk<span class="ns">Rischio persona chiave</span></div>
+  </div>
+  <div class="nav-div"></div>
+  <div class="nav nav-sum" onclick="showPanel('summary',this)">
+    <span class="ni"><i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i></span>
+    <div class="nt" style="font-size:13px;font-weight:600;">Riepilogo Totale<span class="ns" style="color:var(--oro);opacity:.9;">Aggrega tutti i risultati</span></div>
+  </div>
+</aside>
+
+<!-- ════════════════════════════════════════
+     PANEL 1 — LIBERTÀ
+════════════════════════════════════════ -->
+<main>
+<div class="panel active" id="panel-liberta">
+  <div class="ph">
+    <h1>Quanto vale la tua ora — e quante ne stai bruciando?</h1>
+    <p>Calcola il valore economico del tuo tempo e il costo reale delle ore non strategiche.</p>
+  </div>
+
+  <!-- Metodologia -->
+  <div class="method">
+    <div class="method-toggle" onclick="toggleMethod(this)">
+      <span class="mt-icon"><i data-lucide="calculator" style="width:14px;height:14px;stroke:var(--gray);"></i></span>
+      <span class="mt-title">Come vengono calcolati questi numeri</span>
+      <span class="mt-arrow">▼</span>
+    </div>
+    <div class="method-body">
+      <div class="method-grid">
+        <div class="mitem">
+          <div class="mi-label">Ore totali annue dell'imprenditore</div>
+          <div class="mi-formula">Ore/giorno × Giorni/settimana × 4 settimane × 12 mesi</div>
+          <div class="mi-why">Partiamo dal tempo reale che dedichi all'azienda ogni anno, calcolato settimana per settimana.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Ore non strategiche annue</div>
+          <div class="mi-formula">Ore annue × % ore non strategiche</div>
+          <div class="mi-why">La percentuale che stimi su coordinamento, operativo, "spegnere incendi" — tutto quello che MODIO può procedurizzare e documentare.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Valore ora netta</div>
+          <div class="mi-formula">Fatturato × Margine netto % ÷ Ore totali annue</div>
+          <div class="mi-why">Non il fatturato: l'<strong>utile netto</strong> reale per ora lavorata. È quello che vale davvero ogni ora del titolare.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Denaro netto liberato — 3 scenari</div>
+          <div class="mi-formula">Ore non strategiche × Scenario% × Valore ora netta</div>
+          <div class="mi-why">Pessimistico 20% · Medio 50% · Ottimistico 75% delle ore non strategiche completamente procedurizzate. Il risultato è denaro netto equivalente — tempo slegato dal tuo intervento.</div>
+        </div>
+      </div>
+      <div class="method-note"><i data-lucide="alert-triangle" style="width:12px;height:12px;stroke:var(--oro3);display:inline;vertical-align:middle;margin-right:4px;"></i> <strong>Nota metodologica:</strong> Il valore liberato non è cassa diretta — è il <em>costo-opportunità</em> delle tue ore. Le attività non strategiche vengono completamente procedurizzate e documentate: puoi investire quelle ore su crescita, vendite, strategia — attività che moltiplicano l'utile.</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="icard">
+      <div class="icard-title">Dati del titolare</div>
+      <div class="ig">
+        <div class="il">Ore lavorate al giorno <span class="iv" id="l-ore-v">12h</span></div>
+        <input type="range" min="6" max="18" value="12" id="l-ore" oninput="sv('l-ore','l-ore-v','h');calcL()">
+      </div>
+      <div class="ig">
+        <div class="il">Giorni lavorati a settimana <span class="iv" id="l-gg-v">6gg</span></div>
+        <input type="range" min="4" max="7" value="6" id="l-gg" oninput="sv('l-gg','l-gg-v','gg');calcL()">
+      </div>
+      <div class="ig">
+        <div class="il">Fatturato annuo (€)</div>
+        <input type="number" min="0" value="2000000" id="l-fatt" oninput="calcL()">
+      </div>
+      <div class="ig">
+        <div class="il">Margine netto % <span class="iv" id="l-marg-v">15%</span></div>
+        <input type="range" min="3" max="40" value="15" id="l-marg" oninput="sv('l-marg','l-marg-v','%');calcL()">
+      </div>
+      <div class="ig">
+        <div class="il">% ore su attività NON strategiche <span class="iv" id="l-pct-v">45%</span></div>
+        <input type="range" min="10" max="80" value="45" id="l-pct" oninput="sv('l-pct','l-pct-v','%');calcL()">
+        <div style="font-size:10px;color:var(--gray);margin-top:5px;">Coordinamento, operativo, controllo, "spegnere incendi" — tutto ciò che un sistema documentato può assorbire.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="grid2" style="margin-bottom:12px;">
+        <div class="ocard"><div class="oc-icon"><i data-lucide="euro" style="width:18px;height:18px;stroke:var(--oro);opacity:.7;"></i></div><div class="oc-label">Valore ora netta</div><div class="oc-value" id="l-r1">—</div><div class="oc-sub">€ / ora di utile netto</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="clock" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Ore non strategiche / anno</div><div class="oc-value r" id="l-r2">—</div><div class="oc-sub">ore su attività procedurizzabili</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="unlock" style="width:18px;height:18px;stroke:var(--oro);opacity:.7;"></i></div><div class="oc-label">Ore recuperabili con MODIO</div><div class="oc-value" id="l-r3">—</div><div class="oc-sub">ore / anno liberate</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="gem" style="width:18px;height:18px;stroke:var(--green);opacity:.7;"></i></div><div class="oc-label">Valore economico liberato</div><div class="oc-value g" id="l-r4">—</div><div class="oc-sub">€ / anno di costo-opportunità</div></div>
+      </div>
+
+      <div class="roi-box">
+        <div class="roi-box-title"><i data-lucide="bar-chart-2" style="width:12px;height:12px;stroke:var(--gray);display:inline;vertical-align:middle;margin-right:4px;"></i> Denaro netto slegato dal tuo tempo — 3 scenari</div>
+        <div class="roi-scenarios">
+          <div class="roi-sc pessim"><div class="rs-label">Pessimistico</div><div class="rs-pct" id="l-roi-p">—</div><div class="rs-desc" id="l-s-p-desc">20% ore non strategiche recuperate</div></div>
+          <div class="roi-sc medio"><div class="rs-label">Medio</div><div class="rs-pct" id="l-roi-m">—</div><div class="rs-desc" id="l-s-m-desc">50% ore non strategiche recuperate</div></div>
+          <div class="roi-sc ottim"><div class="rs-label">Ottimistico</div><div class="rs-pct" id="l-roi-o">—</div><div class="rs-desc" id="l-s-o-desc">75% ore non strategiche recuperate</div></div>
+        </div>
+        <div class="roi-note" id="l-roi-note">—</div>
+      </div>
+
+      <div class="phrase" id="l-phrase">Inserisci i dati per vedere l'analisi personalizzata.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL 2 — ONBOARDING
+════════════════════════════════════════ -->
+<div class="panel" id="panel-onboarding">
+  <div class="ph">
+    <h1>Quanto ti costa formare ogni persona nuova?</h1>
+    <p>Il costo nascosto di ogni inserimento non strutturato — e di ogni persona che lascia l'azienda.</p>
+  </div>
+
+  <div class="method">
+    <div class="method-toggle" onclick="toggleMethod(this)">
+      <span class="mt-icon"><i data-lucide="calculator" style="width:14px;height:14px;stroke:var(--gray);"></i></span>
+      <span class="mt-title">Come vengono calcolati questi numeri</span>
+      <span class="mt-arrow">▼</span>
+    </div>
+    <div class="method-body">
+      <div class="method-grid">
+        <div class="mitem">
+          <div class="mi-label">Costo affiancamento per persona</div>
+          <div class="mi-formula">Costo orario Senior × Ore/giorno × 20gg/mese × Durata mesi</div>
+          <div class="mi-why">Ogni giorno di affiancamento è un giorno di produttività del senior sottratta. Il costo è reale e misurabile: quelle ore vanno via dalla produzione.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Costo annuale formazione</div>
+          <div class="mi-formula">Costo per persona × Nuovi assunti/anno</div>
+          <div class="mi-why">Moltiplicato per quante persone entrano ogni anno: è il costo sistemico dell'assenza di SOP — si ripete ogni volta che arriva qualcuno di nuovo.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Costo turnover</div>
+          <div class="mi-formula">Costo per persona × Persone uscite/anno</div>
+          <div class="mi-why">Ogni uscita azzera il know-how accumulato. Con SOP documentate il know-how rimane in azienda — indipendentemente da chi esce.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Ore risparmiate dal Senior — 3 scenari</div>
+          <div class="mi-formula">Durata attuale → Pessim: 50% · Medio: 25% · Ottim: 10%</div>
+          <div class="mi-why">Con MODIO il senior affianca molto meno. Le ore risparmiate le può investire su attività che fanno produrre e crescere l'azienda — non su formazione ripetitiva.</div>
+        </div>
+      </div>
+      <div class="method-note"><i data-lucide="alert-triangle" style="width:12px;height:12px;stroke:var(--oro3);display:inline;vertical-align:middle;margin-right:4px;"></i> <strong>Nota metodologica:</strong> Il risparmio è calcolato solo sul tempo del senior. Non include errori della nuova risorsa, rallentamenti del team, impatto sulla qualità — che nella realtà sono spesso più costosi dell'affiancamento stesso.</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="icard">
+      <div class="icard-title">Dati formazione</div>
+      <div class="ig">
+        <div class="il">Costo orario Senior (€/h) <span class="iv" id="o-csen-v">25€</span></div>
+        <input type="range" min="15" max="80" value="25" id="o-csen" oninput="sv('o-csen','o-csen-v','€');calcO()">
+      </div>
+      <div class="ig">
+        <div class="il">Ore/giorno perse dal Senior durante affiancamento <span class="iv" id="o-hsen-v">2h</span></div>
+        <input type="range" min="0.5" max="6" step="0.5" value="2" id="o-hsen" oninput="sv('o-hsen','o-hsen-v','h');calcO()">
+      </div>
+      <div class="ig">
+        <div class="il">Durata attuale affiancamento <span class="iv" id="o-mesi-v">4 mesi</span></div>
+        <input type="range" min="1" max="12" value="4" id="o-mesi" oninput="sv('o-mesi','o-mesi-v',' mesi');calcO()">
+        <div style="font-size:10px;color:var(--gray);margin-top:5px;">Da questo valore si calcolano i 3 scenari: pessimistico 50%, medio 25%, ottimistico 10% del tempo attuale.</div>
+      </div>
+      <div class="ig">
+        <div class="il">Nuovi assunti ogni anno</div>
+        <input type="number" min="1" max="50" value="3" id="o-ass" oninput="calcO()">
+      </div>
+      <div class="ig">
+        <div class="il">Persone uscite nell'ultimo anno</div>
+        <input type="number" min="0" max="50" value="2" id="o-usc" oninput="calcO()">
+      </div>
+    </div>
+
+    <div>
+      <div class="grid2" style="margin-bottom:12px;">
+        <div class="ocard"><div class="oc-icon"><i data-lucide="user-plus" style="width:18px;height:18px;stroke:var(--oro);opacity:.7;"></i></div><div class="oc-label">Costo per persona</div><div class="oc-value r" id="o-r1">—</div><div class="oc-sub">€ / inserimento</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="calendar" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Costo annuale totale</div><div class="oc-value r" id="o-r2">—</div><div class="oc-sub">€ / anno</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="door-open" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Costo turnover anno</div><div class="oc-value r" id="o-r3">—</div><div class="oc-sub">€ know-how perso</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="check-circle" style="width:18px;height:18px;stroke:var(--green);opacity:.7;"></i></div><div class="oc-label">Ore Senior risparmiate</div><div class="oc-value g" id="o-r4">—</div><div class="oc-sub">ore / anno reinvestibili</div></div>
+      </div>
+
+      <div class="roi-box">
+        <div class="roi-box-title"><i data-lucide="bar-chart-2" style="width:12px;height:12px;stroke:var(--gray);display:inline;vertical-align:middle;margin-right:4px;"></i> Riduzione affiancamento Senior con MODIO — 3 scenari</div>
+        <div class="roi-scenarios">
+          <div class="roi-sc pessim"><div class="rs-label">Pessimistico</div><div class="rs-pct" id="o-roi-p">—</div><div class="rs-desc" id="o-s-p-desc">50% del tempo attuale</div></div>
+          <div class="roi-sc medio"><div class="rs-label">Medio</div><div class="rs-pct" id="o-roi-m">—</div><div class="rs-desc" id="o-s-m-desc">25% del tempo attuale</div></div>
+          <div class="roi-sc ottim"><div class="rs-label">Ottimistico</div><div class="rs-pct" id="o-roi-o">—</div><div class="rs-desc" id="o-s-o-desc">10% del tempo attuale</div></div>
+        </div>
+        <div class="roi-note" id="o-roi-note">—</div>
+      </div>
+
+      <div class="phrase" id="o-phrase">Inserisci i dati per vedere l'analisi personalizzata.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL 3 — SCALING
+════════════════════════════════════════ -->
+<div class="panel" id="panel-scaling">
+  <div class="ph">
+    <h1>Quanto fatturato stai lasciando sul tavolo?</h1>
+    <p>Contratti rifiutati, errori e ritardi: il sistema mancante ha un costo preciso.</p>
+  </div>
+
+  <div class="method">
+    <div class="method-toggle" onclick="toggleMethod(this)">
+      <span class="mt-icon"><i data-lucide="calculator" style="width:14px;height:14px;stroke:var(--gray);"></i></span>
+      <span class="mt-title">Come vengono calcolati questi numeri</span>
+      <span class="mt-arrow">▼</span>
+    </div>
+    <div class="method-body">
+      <div class="method-grid">
+        <div class="mitem">
+          <div class="mi-label">Fatturato rifiutato annuo</div>
+          <div class="mi-formula">Valore medio contratto × Contratti rifiutati/anno</div>
+          <div class="mi-why">Commesse declinate per mancanza di capacità, organizzazione o procedurizzazione. Non è uno scenario ipotetico: è fatturato che è già stato lasciato sul tavolo.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Costo errori / ritardi annuo</div>
+          <div class="mi-formula">Errori/ritardi annui × Costo medio per evento</div>
+          <div class="mi-why">Ogni ritardo è uno sconto, rimborso o rilavorazione. Il costo è diretto: inserisci il costo medio reale per ogni episodio (es. 2.000€ di sconto obbligatorio al cliente).</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Totale opportunità persa</div>
+          <div class="mi-formula">Fatturato rifiutato + Costo errori/ritardi</div>
+          <div class="mi-why">La somma di ciò che l'azienda perde ogni anno per mancanza di sistema. È la stima peggiore — non include danni all'immagine o clienti persi definitivamente.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Recupero stimato — 3 scenari</div>
+          <div class="mi-formula">Pessim 10% · Medio 40% · Ottim 67% del totale perso</div>
+          <div class="mi-why">Scenari realistici di recupero con processi documentati. Il 10% pessimistico è molto conservativo: anche solo ridurre gli errori sistemici porta a risultati concreti.</div>
+        </div>
+      </div>
+      <div class="method-note"><i data-lucide="alert-triangle" style="width:12px;height:12px;stroke:var(--oro3);display:inline;vertical-align:middle;margin-right:4px;"></i> <strong>Nota metodologica:</strong> Inserire solo contratti effettivamente rifiutati per mancanza di capacità organizzativa — non per scelta strategica. Meglio essere conservativi: dati reali danno credibilità all'analisi.</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="icard">
+      <div class="icard-title">Dati di crescita</div>
+      <div class="ig">
+        <div class="il">Contratti rifiutati per mancanza di capacità / anno</div>
+        <input type="number" min="0" max="100" value="2" id="s-rif" oninput="calcS()">
+      </div>
+      <div class="ig">
+        <div class="il">Valore medio contratto rifiutato (€)</div>
+        <input type="number" min="0" value="15000" id="s-val" oninput="calcS()">
+      </div>
+      <div class="ig">
+        <div class="il">Errori / ritardi annui che causano sconti o rimborsi</div>
+        <input type="number" min="0" max="500" value="24" id="s-err" oninput="calcS()">
+        <div style="font-size:10px;color:var(--gray);margin-top:5px;">Es. 2 al mese = 24 annui. Conta solo quelli che hanno avuto un costo diretto per l'azienda.</div>
+      </div>
+      <div class="ig">
+        <div class="il">Costo medio per errore / ritardo (€)</div>
+        <input type="number" min="0" value="2000" id="s-cerr" oninput="calcS()">
+        <div style="font-size:10px;color:var(--gray);margin-top:5px;">Es. ogni ritardo obbliga a fare uno sconto di 2.000€ al cliente.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="grid2" style="margin-bottom:12px;">
+        <div class="ocard"><div class="oc-icon"><i data-lucide="x-circle" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Fatturato rifiutato / anno</div><div class="oc-value r" id="s-r1">—</div><div class="oc-sub">€ / anno</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="alert-circle" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Costo errori annuo</div><div class="oc-value r" id="s-r2">—</div><div class="oc-sub">€ / anno</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="pie-chart" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Totale opportunità persa</div><div class="oc-value r" id="s-r3">—</div><div class="oc-sub">€ / anno (stima peggiore)</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="rocket" style="width:18px;height:18px;stroke:var(--green);opacity:.7;"></i></div><div class="oc-label">Recupero nello scenario medio</div><div class="oc-value g" id="s-r4">—</div><div class="oc-sub">€ / anno recuperabili</div></div>
+      </div>
+
+      <div class="roi-box">
+        <div class="roi-box-title"><i data-lucide="bar-chart-2" style="width:12px;height:12px;stroke:var(--gray);display:inline;vertical-align:middle;margin-right:4px;"></i> Recupero opportunità perse con MODIO — 3 scenari</div>
+        <div class="roi-scenarios">
+          <div class="roi-sc pessim"><div class="rs-label">Pessimistico</div><div class="rs-pct" id="s-roi-p">—</div><div class="rs-desc">10% recupero</div></div>
+          <div class="roi-sc medio"><div class="rs-label">Medio</div><div class="rs-pct" id="s-roi-m">—</div><div class="rs-desc">40% recupero</div></div>
+          <div class="roi-sc ottim"><div class="rs-label">Ottimistico</div><div class="rs-pct" id="s-roi-o">—</div><div class="rs-desc">67% recupero</div></div>
+        </div>
+        <div class="roi-note" id="s-roi-note">—</div>
+      </div>
+
+      <div class="phrase" id="s-phrase">Inserisci i dati per vedere l'analisi personalizzata.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL 4 — VALORE AZIENDALE
+════════════════════════════════════════ -->
+<div class="panel" id="panel-valore">
+  <div class="ph">
+    <h1>Quanto vale la tua azienda oggi — e quanto potrebbe valere?</h1>
+    <p>Il multiplo EBITDA che un acquirente applica dipende da quanto l'azienda è autonoma da te.</p>
+  </div>
+
+  <div class="method">
+    <div class="method-toggle" onclick="toggleMethod(this)">
+      <span class="mt-icon"><i data-lucide="calculator" style="width:14px;height:14px;stroke:var(--gray);"></i></span>
+      <span class="mt-title">Come vengono calcolati questi numeri</span>
+      <span class="mt-arrow">▼</span>
+    </div>
+    <div class="method-body">
+      <div class="method-grid">
+        <div class="mitem">
+          <div class="mi-label">Multiplo base di settore</div>
+          <div class="mi-formula">Manifatturiero 4x · Metalmeccanico 3.5x · Alimentare 5x · Servizi 3x</div>
+          <div class="mi-why">I multipli riflettono i range reali del mercato M&A italiano per PMI. Sono stime medie: aziende con margini alti, clienti diversificati e crescita ottengono multipli superiori.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Sconto dipendenza titolare</div>
+          <div class="mi-formula">−0.25x per ogni punto (max −1.25x su scala 1–5)</div>
+          <div class="mi-why">Un acquirente che vede che tutto dipende dal titolare prezza quel rischio. Se il titolare se ne va, l'azienda vale meno — o non si acquista. È il fattore più penalizzante.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Sconto processi non documentati</div>
+          <div class="mi-formula">−0.008x per ogni % di processi non scritti (max −0.8x)</div>
+          <div class="mi-why">Processi non documentati = rischio operativo. Chi compra l'azienda non può farla girare senza le persone che "sanno come si fa". Ogni SOP scritta riduce questo sconto.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Impatto MODIO sul multiplo</div>
+          <div class="mi-formula">Sconto dipendenza −60% · Sconto processi −85%</div>
+          <div class="mi-why">Con un sistema operativo documentato la dipendenza dal titolare si riduce significativamente e i processi scritti eliminano quasi completamente il rischio da processi. Il multiplo sale.</div>
+        </div>
+      </div>
+      <div class="method-note"><i data-lucide="alert-triangle" style="width:12px;height:12px;stroke:var(--oro3);display:inline;vertical-align:middle;margin-right:4px;"></i> <strong>Nota metodologica:</strong> I multipli sono <em>indicativi</em> e dipendono da molti fattori (concentrazione clienti, EBITDA trend, posizione competitiva, mercato al momento della vendita). Questa analisi mostra il <em>potenziale teorico</em> — l'obiettivo non è vendere l'azienda, ma capire come ogni miglioramento sistemico aumenta il valore dell'asset che stai costruendo.</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="icard">
+      <div class="icard-title">Dati aziendali</div>
+      <div class="ig">
+        <div class="il">EBITDA annuo stimato (€)</div>
+        <input type="number" min="0" value="300000" id="v-ebitda" oninput="calcV()">
+      </div>
+      <div class="ig">
+        <div class="il">Settore</div>
+        <select id="v-sett" onchange="calcV()">
+          <option value="4">Manifatturiero (4x base)</option>
+          <option value="3.5">Metalmeccanico (3.5x base)</option>
+          <option value="5">Alimentare (5x base)</option>
+          <option value="3">Servizi B2B (3x base)</option>
+          <option value="3.5">Altro (3.5x base)</option>
+        </select>
+      </div>
+      <div class="ig">
+        <div class="il">Dipendenza dal titolare (1=Autonoma · 5=Tutto da me) <span class="iv" id="v-dip-v">3</span></div>
+        <input type="range" min="1" max="5" value="3" id="v-dip" oninput="sv('v-dip','v-dip-v','');calcV()">
+      </div>
+      <div class="ig">
+        <div class="il">Processi documentati per iscritto % <span class="iv" id="v-proc-v">10%</span></div>
+        <input type="range" min="0" max="100" value="10" id="v-proc" oninput="sv('v-proc','v-proc-v','%');calcV()">
+      </div>
+    </div>
+
+    <div>
+      <div class="grid2" style="margin-bottom:12px;">
+        <div class="ocard"><div class="oc-icon"><i data-lucide="trending-down" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Multiplo attuale stimato</div><div class="oc-value r" id="v-r1">—</div><div class="oc-sub">× EBITDA oggi</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="trending-up" style="width:18px;height:18px;stroke:var(--green);opacity:.7;"></i></div><div class="oc-label">Multiplo con MODIO</div><div class="oc-value g" id="v-r2">—</div><div class="oc-sub">× EBITDA potenziale</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="building-2" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Valore aziendale oggi</div><div class="oc-value r" id="v-r3">—</div><div class="oc-sub">€ stimati</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="gem" style="width:18px;height:18px;stroke:var(--green);opacity:.7;"></i></div><div class="oc-label">Valore aziendale con MODIO</div><div class="oc-value g" id="v-r4">—</div><div class="oc-sub">€ potenziali</div></div>
+      </div>
+      <div class="ocard" style="margin-bottom:12px;">
+        <div class="oc-icon"><i data-lucide="rocket" style="width:18px;height:18px;stroke:var(--green);opacity:.7;"></i></div><div class="oc-label">Incremento di valore</div>
+        <div class="oc-value g" id="v-r5">—</div><div class="oc-sub" id="v-r5b">+€ / +%</div>
+      </div>
+
+      <div class="roi-box">
+        <div class="roi-box-title"><i data-lucide="bar-chart-2" style="width:12px;height:12px;stroke:var(--gray);display:inline;vertical-align:middle;margin-right:4px;"></i> Incremento valore in scenari diversi</div>
+        <div class="roi-scenarios">
+          <div class="roi-sc pessim"><div class="rs-label">Bassa execution</div><div class="rs-pct" id="v-roi-p">—</div><div class="rs-desc">Riduzione sconti 40%</div></div>
+          <div class="roi-sc medio"><div class="rs-label">Esecuzione media</div><div class="rs-pct" id="v-roi-m">—</div><div class="rs-desc">Riduzione sconti 65%</div></div>
+          <div class="roi-sc ottim"><div class="rs-label">Piena esecuzione</div><div class="rs-pct" id="v-roi-o">—</div><div class="rs-desc">Riduzione sconti 85%</div></div>
+        </div>
+        <div class="roi-note" id="v-roi-note">—</div>
+      </div>
+
+      <div class="phrase" id="v-phrase">Inserisci i dati per vedere l'analisi personalizzata.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL 5 — KEY-PERSON RISK
+════════════════════════════════════════ -->
+<div class="panel" id="panel-keyperson">
+  <div class="ph">
+    <h1>Quanto vale — e quanto costa — la persona che sa tutto?</h1>
+    <p>Quantifica il rischio finanziario reale se una persona chiave lascia l'azienda improvvisamente.</p>
+  </div>
+
+  <div class="method">
+    <div class="method-toggle" onclick="toggleMethod(this)">
+      <span class="mt-icon"><i data-lucide="calculator" style="width:14px;height:14px;stroke:var(--gray);"></i></span>
+      <span class="mt-title">Come vengono calcolati questi numeri</span>
+      <span class="mt-arrow">▼</span>
+    </div>
+    <div class="method-body">
+      <div class="method-grid">
+        <div class="mitem">
+          <div class="mi-label">Costo sostituzione</div>
+          <div class="mi-formula">Ricerca (20% stipendio) + Formazione (stipendio ÷ 12 × mesi)</div>
+          <div class="mi-why">Il costo diretto di trovare e portare a regime un sostituto: headhunter o ricerca diretta (20% dello stipendio annuo) + mesi di produttività ridotta del nuovo assunto.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Costo produttività persa nel periodo</div>
+          <div class="mi-formula">Fatturato dipendente × (mesi ÷ 12) × 30%</div>
+          <div class="mi-why">Durante i mesi di transizione la produttività del fatturato che dipende da quella persona si riduce del 30% (stima conservativa). In certi ruoli è molto peggio.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Rischio know-how non documentato</div>
+          <div class="mi-formula">Fatturato × % processi critici × 4% annuo</div>
+          <div class="mi-why">Il know-how non scritto ha un impatto del 4% annuo sul fatturato esposto: decisioni sbagliate, qualità non uniforme, processi rallentati. Si accumula ogni anno che rimane non documentato.</div>
+        </div>
+        <div class="mitem">
+          <div class="mi-label">Riduzione rischio con MODIO</div>
+          <div class="mi-formula">Know-how trasferito al sistema → rischio si azzera progressivamente</div>
+          <div class="mi-why">Quando i processi sono scritti e documentati, il know-how non è più nelle persone ma nel sistema. Una persona chiave può andarsene senza bloccare l'operatività.</div>
+        </div>
+      </div>
+      <div class="method-note"><i data-lucide="alert-triangle" style="width:12px;height:12px;stroke:var(--oro3);display:inline;vertical-align:middle;margin-right:4px;"></i> <strong>Nota metodologica:</strong> Questi numeri sono stime basate su pattern comuni nelle PMI italiane 1–10M di fatturato. Il costo reale può essere molto più alto se la persona gestisce relazioni commerciali dirette o è l'unico a conoscere processi critici. L'obiettivo è quantificare un rischio che esiste già — non spaventare.</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="icard">
+      <div class="icard-title">Dati persona chiave</div>
+      <div class="ig">
+        <div class="il">Nome / ruolo della persona chiave</div>
+        <input type="text" class="iinput" id="k-nome" placeholder="Es. Mario — Responsabile Produzione" oninput="calcK()">
+      </div>
+      <div class="ig">
+        <div class="il">Stipendio annuo lordo <span class="iv" id="k-stip-v">45.000€</span></div>
+        <input type="range" min="20000" max="120000" step="2500" value="45000" id="k-stip" oninput="svFmt('k-stip','k-stip-v');calcK()">
+        <div style="font-size:10px;color:var(--gray);margin-top:3px;">Range tipico PMI: 25.000–100.000€. Includi TFR e oneri.</div>
+      </div>
+      <div class="ig">
+        <div class="il">Mesi necessari per trovare e formare un sostituto <span class="iv" id="k-mesi-v">6 mesi</span></div>
+        <input type="range" min="1" max="18" value="6" id="k-mesi" oninput="sv('k-mesi','k-mesi-v',' mesi');calcK()">
+        <div style="font-size:10px;color:var(--gray);margin-top:3px;">Operaio specializzato: 2–4m · Responsabile: 4–8m · Figura commerciale: 6–12m</div>
+      </div>
+      <div class="ig">
+        <div class="il">% del fatturato che dipende da questa persona <span class="iv" id="k-fdip-v">30%</span></div>
+        <input type="range" min="5" max="80" value="30" id="k-fdip" oninput="sv('k-fdip','k-fdip-v','%');calcK()">
+        <div style="font-size:10px;color:var(--gray);margin-top:3px;">Include clienti che gestisce, processi che coordina, relazioni che presidia.</div>
+      </div>
+      <div class="ig">
+        <div class="il">% processi critici che conosce solo lei <span class="iv" id="k-proc-v">60%</span></div>
+        <input type="range" min="5" max="100" value="60" id="k-proc" oninput="sv('k-proc','k-proc-v','%');calcK()">
+      </div>
+      <div class="ig">
+        <div class="il">Fatturato annuo azienda (€)</div>
+        <input type="number" min="0" value="2000000" id="k-fatt" oninput="calcK()">
+      </div>
+      <div class="ig">
+        <div class="il">Quante persone in questa situazione in azienda?</div>
+        <input type="number" min="1" max="10" value="1" id="k-num" oninput="calcK()">
+      </div>
+    </div>
+
+    <div>
+      <div class="grid2" style="margin-bottom:12px;">
+        <div class="ocard"><div class="oc-icon"><i data-lucide="user-x" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Costo sostituzione totale</div><div class="oc-value r" id="k-r1">—</div><div class="oc-sub">€ per persona (una tantum)</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="trending-down" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Fatturato a rischio immediato</div><div class="oc-value r" id="k-r2">—</div><div class="oc-sub">€ annui esposti</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="brain" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Impatto know-how non documentato</div><div class="oc-value r" id="k-r3">—</div><div class="oc-sub">€ / anno di costo silenzioso</div></div>
+        <div class="ocard"><div class="oc-icon"><i data-lucide="shield-off" style="width:18px;height:18px;stroke:#e55;opacity:.7;"></i></div><div class="oc-label">Rischio totale aziendale</div><div class="oc-value r" id="k-r4">—</div><div class="oc-sub" id="k-r4b">€ totali</div></div>
+      </div>
+
+      <!-- BREAKDOWN CALCOLI -->
+      <div class="k-breakdown" id="k-breakdown">
+        <div class="k-bd-title"><i data-lucide="calculator" style="width:13px;height:13px;stroke:var(--gray);"></i> Come vengono calcolati questi numeri</div>
+
+        <!-- COSTO SOSTITUZIONE -->
+        <div class="k-bd-section">
+          <div class="k-bd-section-title"><i data-lucide="user-x" style="width:12px;height:12px;stroke:var(--oro);"></i> Costo sostituzione totale <span style="color:var(--gray);font-weight:400;font-size:11px;margin-left:4px;">(una tantum per persona)</span></div>
+          <div class="k-bd-row">
+            <span class="k-bd-row-label">Ricerca e selezione</span>
+            <span class="k-bd-row-formula" id="kf-ricerca-formula">— </span>
+            <span class="k-bd-row-val r" id="kf-ricerca">—</span>
+          </div>
+          <div class="k-bd-row">
+            <span class="k-bd-row-label">Formazione del sostituto</span>
+            <span class="k-bd-row-formula" id="kf-form-formula">—</span>
+            <span class="k-bd-row-val r" id="kf-form">—</span>
+          </div>
+          <div class="k-bd-row">
+            <span class="k-bd-row-label">Mancata produzione durante la transizione</span>
+            <span class="k-bd-row-formula" id="kf-prod-formula">—</span>
+            <span class="k-bd-row-val r" id="kf-prod">—</span>
+          </div>
+          <div class="k-bd-row">
+            <span class="k-bd-row-label">Impatto know-how non documentato <span style="color:#5a6f8a;font-style:italic;">(primo anno)</span></span>
+            <span class="k-bd-row-formula" id="kf-kh-formula">—</span>
+            <span class="k-bd-row-val r" id="kf-kh">—</span>
+          </div>
+          <div class="k-bd-total">
+            <span class="k-bd-total-label">= Costo sostituzione per persona</span>
+            <span class="k-bd-total-val" id="kf-sost-total">—</span>
+          </div>
+        </div>
+
+        <!-- IMPATTO KNOW-HOW -->
+        <div class="k-bd-section">
+          <div class="k-bd-section-title"><i data-lucide="brain" style="width:12px;height:12px;stroke:var(--oro);"></i> Impatto know-how non documentato <span style="color:var(--gray);font-weight:400;font-size:11px;margin-left:4px;">(costo ricorrente annuo)</span></div>
+          <div class="k-bd-row">
+            <span class="k-bd-row-label">Fatturato aziendale</span>
+            <span class="k-bd-row-formula"></span>
+            <span class="k-bd-row-val" id="kf-fatt">—</span>
+          </div>
+          <div class="k-bd-row">
+            <span class="k-bd-row-label">× % processi critici non documentati</span>
+            <span class="k-bd-row-formula"></span>
+            <span class="k-bd-row-val" id="kf-proc-pct">—</span>
+          </div>
+          <div class="k-bd-row">
+            <span class="k-bd-row-label">× 4% — impatto annuo stimato <span style="color:#5a6f8a;font-style:italic;">(decisioni sbagliate, qualità non uniforme, rallentamenti)</span></span>
+            <span class="k-bd-row-formula"></span>
+            <span class="k-bd-row-val" style="color:#5a6f8a;">4%</span>
+          </div>
+          <div class="k-bd-total">
+            <span class="k-bd-total-label">= Costo silenzioso annuo</span>
+            <span class="k-bd-total-val" id="kf-kh-total">—</span>
+          </div>
+        </div>
+
+        <!-- RISCHIO TOTALE -->
+        <div class="k-bd-section">
+          <div class="k-bd-section-title"><i data-lucide="shield-off" style="width:12px;height:12px;stroke:var(--oro);"></i> Rischio totale aziendale</div>
+          <div class="k-bd-row">
+            <span class="k-bd-row-label">Costo sostituzione per persona</span>
+            <span class="k-bd-row-formula"></span>
+            <span class="k-bd-row-val r" id="kf-rt-sost">—</span>
+          </div>
+          <div class="k-bd-row">
+            <span class="k-bd-row-label">× Numero di persone chiave a rischio</span>
+            <span class="k-bd-row-formula"></span>
+            <span class="k-bd-row-val" id="kf-rt-num">—</span>
+          </div>
+          <div class="k-bd-grand">
+            <span class="k-bd-grand-label">= Rischio totale aziendale</span>
+            <span class="k-bd-grand-val" id="kf-rt-total">—</span>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:#5a6f8a;line-height:1.5;">
+            Questo è il costo che <strong style="color:#8a9fb8;">un singolo evento di uscita</strong> genererebbe oggi, moltiplicato per tutte le figure critiche non protette da documentazione. Non include i costi indiretti come demotivazione del team, perdita di clienti o danni reputazionali.
+          </div>
+        </div>
+      </div>
+
+      <!-- GAUGE -->
+      <div class="icard" style="margin-bottom:12px;">
+        <div class="gauge-wrap">
+          <div class="icard-title">Indice di fragilità operativa</div>
+          <div class="gauge-svg-wrap">
+            <svg width="200" height="110" viewBox="0 0 200 110">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#27ae60"/>
+                  <stop offset="50%" style="stop-color:#e67e22"/>
+                  <stop offset="100%" style="stop-color:#c0392b"/>
+                </linearGradient>
+              </defs>
+              <!-- Track -->
+              <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#e8edf4" stroke-width="16" stroke-linecap="round"/>
+              <!-- Colored arc -->
+              <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="16" stroke-linecap="round" opacity="0.85"/>
+              <!-- Needle -->
+              <line id="gaugeNeedle" x1="100" y1="100" x2="100" y2="28" stroke="#1a2332" stroke-width="3" stroke-linecap="round" transform="rotate(-90,100,100)" style="transition:transform .8s cubic-bezier(.34,1.56,.64,1)"/>
+              <circle cx="100" cy="100" r="7" fill="#1a2332"/>
+            </svg>
+            <div class="gauge-labels"><span>Gestibile</span><span>Attenzione</span><span>Critico</span></div>
+          </div>
+          <div class="gauge-result-label" id="k-glabel">—</div>
+          <div class="gauge-result-desc" id="k-gdesc">—</div>
+        </div>
+      </div>
+
+      <div class="roi-box">
+        <div class="roi-box-title"><i data-lucide="bar-chart-2" style="width:12px;height:12px;stroke:var(--gray);display:inline;vertical-align:middle;margin-right:4px;"></i> Riduzione rischio con MODIO</div>
+        <div class="roi-scenarios">
+          <div class="roi-sc pessim"><div class="rs-label">Bassa documentazione</div><div class="rs-pct" id="k-roi-p">—</div><div class="rs-desc">30% know-how trasferito</div></div>
+          <div class="roi-sc medio"><div class="rs-label">Documentazione media</div><div class="rs-pct" id="k-roi-m">—</div><div class="rs-desc">55% know-how trasferito</div></div>
+          <div class="roi-sc ottim"><div class="rs-label">Documentazione completa</div><div class="rs-pct" id="k-roi-o">—</div><div class="rs-desc">80% know-how trasferito</div></div>
+        </div>
+        <div class="roi-note" id="k-roi-note">—</div>
+      </div>
+
+      <div class="phrase" id="k-phrase">Inserisci i dati per vedere l'analisi personalizzata.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL SUMMARY
+════════════════════════════════════════ -->
+<div class="panel" id="panel-summary">
+  <div class="sum-hdr">
+    <h2>ANALISI MODIO — <span id="sum-co">—</span></h2>
+    <p id="sum-dt">—</p>
+  </div>
+  <div class="sum-body">
+
+    <div class="sum-sec">
+      <div class="sum-sec-title"><i data-lucide="unlock" style="width:14px;height:14px;stroke:var(--blu);"></i> LIBERTÀ — Valore ora netta</div>
+      <div class="sum-row"><span class="sl">Ore non strategiche / anno</span><span class="sv neg" id="sum-l1">—</span></div>
+      <div class="sum-row"><span class="sl">Ore recuperabili con MODIO (scenario medio)</span><span class="sv gld" id="sum-l2">—</span></div>
+      <div class="sum-row"><span class="sl">Valore economico liberato (scenario medio)</span><span class="sv pos" id="sum-l3">—</span></div>
+    </div>
+
+    <div class="sum-sec">
+      <div class="sum-sec-title"><i data-lucide="users" style="width:14px;height:14px;stroke:var(--blu);"></i> ONBOARDING — Costo formazione</div>
+      <div class="sum-row"><span class="sl">Costo onboarding annuo</span><span class="sv neg" id="sum-o1">—</span></div>
+      <div class="sum-row"><span class="sl">Costo turnover anno</span><span class="sv neg" id="sum-o2">—</span></div>
+      <div class="sum-row"><span class="sl">Ore Senior risparmiate / anno (scenario medio)</span><span class="sv pos" id="sum-o3">—</span></div>
+    </div>
+
+    <div class="sum-sec">
+      <div class="sum-sec-title"><i data-lucide="trending-up" style="width:14px;height:14px;stroke:var(--blu);"></i> SCALING — Fatturato perso</div>
+      <div class="sum-row"><span class="sl">Fatturato rifiutato</span><span class="sv neg" id="sum-s1">—</span></div>
+      <div class="sum-row"><span class="sl">Costo errori e ritardi</span><span class="sv neg" id="sum-s2">—</span></div>
+      <div class="sum-row"><span class="sl">Recupero stimato con MODIO (scenario medio)</span><span class="sv pos" id="sum-s3">—</span></div>
+    </div>
+
+    <div class="sum-sec">
+      <div class="sum-sec-title"><i data-lucide="building-2" style="width:14px;height:14px;stroke:var(--blu);"></i> VALORE AZIENDALE — Multiplo EBITDA</div>
+      <div class="sum-row"><span class="sl">Valore aziendale oggi</span><span class="sv neg" id="sum-v1">—</span></div>
+      <div class="sum-row"><span class="sl">Valore aziendale con MODIO</span><span class="sv pos" id="sum-v2">—</span></div>
+      <div class="sum-row"><span class="sl">Incremento di valore</span><span class="sv pos" id="sum-v3">—</span></div>
+    </div>
+
+    <div class="sum-sec">
+      <div class="sum-sec-title"><i data-lucide="shield-alert" style="width:14px;height:14px;stroke:var(--blu);"></i> KEY-PERSON RISK — Rischio persona chiave</div>
+      <div class="sum-row"><span class="sl">Rischio per persona chiave</span><span class="sv neg" id="sum-k1">—</span></div>
+      <div class="sum-row"><span class="sl">Rischio totale aziendale</span><span class="sv neg" id="sum-k2">—</span></div>
+      <div class="sum-row"><span class="sl">Indice di fragilità</span><span class="sv" id="sum-k3">—</span></div>
+    </div>
+
+    <div class="sum-total">
+      <h3><i data-lucide="gem" style="width:12px;height:12px;stroke:var(--gray);display:inline;vertical-align:middle;margin-right:4px;"></i> Totale valore generabile con MODIO</h3>
+      <div class="tot-row"><span class="tl">Risparmio + recupero primi 12 mesi (scenario medio)</span><span class="tv" id="sum-tot1">—</span></div>
+      <div class="tot-row"><span class="tl">Incremento valore aziendale (asset)</span><span class="tv" id="sum-tot2">—</span></div>
+      <div class="tot-row"><span class="tl">Rischio operativo eliminato</span><span class="tv" id="sum-tot3">—</span></div>
+    </div>
+
+    <!-- ROI SCENARI GLOBALI -->
+    <div class="roi-box" style="margin-top:20px;">
+      <div class="roi-box-title"><i data-lucide="bar-chart-2" style="width:12px;height:12px;stroke:var(--gray);display:inline;vertical-align:middle;margin-right:4px;"></i> ROI globale stimato sull'investimento MODIO — scenari</div>
+      <div class="roi-scenarios">
+        <div class="roi-sc pessim"><div class="rs-label">Pessimistico</div><div class="rs-pct" id="sum-roi-p">—</div><div class="rs-desc">Execution parziale, mercato stabile</div></div>
+        <div class="roi-sc medio"><div class="rs-label">Scenario medio</div><div class="rs-pct" id="sum-roi-m">—</div><div class="rs-desc">Execution buona, crescita graduale</div></div>
+        <div class="roi-sc ottim"><div class="rs-label">Ottimistico</div><div class="rs-pct" id="sum-roi-o">—</div><div class="rs-desc">Piena execution, opportunità catturate</div></div>
+      </div>
+      <div class="roi-note" id="sum-roi-note">—</div>
+    </div>
+
+    <div class="nextsteps">
+      <h4>→ Prossimo passo consigliato</h4>
+      <p>Avviare il programma MODIO entro 30 giorni per iniziare a catturare il valore identificato in questa analisi.<br>Contatto: <a href="https://modiogroup.com" target="_blank">modiogroup.com</a></p>
+    </div>
+
+    <div class="sum-cta">
+      <button class="btn-prim" onclick="exportPDF()">Esporta Analisi in PDF</button>
+      <button class="btn-sec" onclick="resetAll()">Nuova Analisi</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ── STATE ──
+const ST = { L:{}, O:{}, S:{}, V:{}, K:{} };
+const INVESTIMENTO_MODIO = 15000; // usato per calcolo ROI — modifica se necessario
+
+// ── DATE ──
+const TODAY = new Date();
+function fmtDate(d){ return d.toLocaleDateString('it-IT',{day:'2-digit',month:'long',year:'numeric'}); }
+document.getElementById('hdrDate').textContent = fmtDate(TODAY);
+document.getElementById('sum-dt').textContent = fmtDate(TODAY);
+
+// ── NAV ──
+function showPanel(id, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='summary') buildSummary();
+}
+
+// ── METHOD TOGGLE ──
+function toggleMethod(el){
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+// ── HELPERS ──
+function e(id){ return document.getElementById(id); }
+function euro(v){ if(isNaN(v)||v===null) return '—'; return new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(v)); }
+function num(v,suf=''){ if(isNaN(v)||v===null) return '—'; return new Intl.NumberFormat('it-IT').format(Math.round(v))+suf; }
+function pct(v){ return isNaN(v)?'—': (v>=0?'+':'')+v.toFixed(0)+'%'; }
+function roiPct(benefit, inv){ return ((benefit-inv)/inv*100); }
+function sv(inId, outId, suf){ e(outId).textContent = e(inId).value + suf; }
+function svFmt(inId, outId){ const v=parseInt(e(inId).value); e(outId).textContent = new Intl.NumberFormat('it-IT').format(v)+'€'; }
+function co(){ return e('companyName').value.trim()||'[Nome Azienda]'; }
+
+// Animated counter
+function anim(el, val, isEuro=true, suf=''){
+  const dur=500, start=performance.now(), from=parseFloat(el.dataset.cur||0);
+  el.dataset.cur=val;
+  function step(ts){
+    const p=Math.min((ts-start)/dur,1), ease=1-Math.pow(1-p,3), cur=from+(val-from)*ease;
+    el.textContent = isEuro ? euro(cur) : (num(cur)+suf);
+    if(p<1) requestAnimationFrame(step);
+    else el.textContent = isEuro ? euro(val) : (num(val)+suf);
+  }
+  requestAnimationFrame(step);
+}
+function setOCard(id, val, isEuro=true, suf=''){ const el=e(id); if(el) anim(el, val, isEuro, suf); }
+function setRoi(idP,idM,idO, vP,vM,vO){
+  [idP,idM,idO].forEach((id,i)=>{
+    const vals=[vP,vM,vO], el=e(id);
+    if(el) el.textContent = vals[i].toFixed(0)+'%';
+  });
+}
+
+// ════════════════════════════════════════
+// CALC 1 — LIBERTÀ
+// ════════════════════════════════════════
+function calcL(){
+  const ore=+e('l-ore').value, gg=+e('l-gg').value;
+  const fatt=+e('l-fatt').value||0, marg=+e('l-marg').value/100;
+  const pctOp=+e('l-pct').value/100;
+
+  // Ore totali annue: ore/giorno × giorni/sett × 4 sett × 12 mesi
+  const oreAnnue=ore*gg*4*12;
+  const utile=fatt*marg;
+  const valOra=oreAnnue>0?utile/oreAnnue:0;
+  const oreNonStr=oreAnnue*pctOp;
+
+  // 3 scenari: 20% / 50% / 75% delle ore non strategiche procedurizzate
+  const oreP=oreNonStr*0.20, oreM=oreNonStr*0.50, oreO=oreNonStr*0.75;
+  const valP=oreP*valOra, valM=oreM*valOra, valO=oreO*valOra;
+  const valEconom=oreM*valOra; // scenario medio come valore di riferimento
+
+  const roiP = roiPct(valP, INVESTIMENTO_MODIO);
+  const roiM = roiPct(valM, INVESTIMENTO_MODIO);
+  const roiO = roiPct(valO, INVESTIMENTO_MODIO);
+
+  ST.L={valOra, oreAnnue, oreNonStr, valEconom, roiP, roiM, roiO, valP, valM, valO, oreP, oreM, oreO};
+
+  setOCard('l-r1', valOra); setOCard('l-r2', oreNonStr, false,' ore');
+  setOCard('l-r3', oreM, false,' ore'); // scenario medio come ore recuperabili
+  setOCard('l-r4', valO); // scenario ottimistico come valore massimo
+
+  // Mostra valore in euro negli scenari (non ROI%)
+  if(e('l-roi-p')) e('l-roi-p').textContent = euro(valP);
+  if(e('l-roi-m')) e('l-roi-m').textContent = euro(valM);
+  if(e('l-roi-o')) e('l-roi-o').textContent = euro(valO);
+  if(e('l-s-p-desc')) e('l-s-p-desc').textContent = `${num(Math.round(oreP))} ore/anno procedurizzate`;
+  if(e('l-s-m-desc')) e('l-s-m-desc').textContent = `${num(Math.round(oreM))} ore/anno procedurizzate`;
+  if(e('l-s-o-desc')) e('l-s-o-desc').textContent = `${num(Math.round(oreO))} ore/anno procedurizzate`;
+
+  e('l-roi-note').textContent = `Valore ora netta: ${euro(valOra)}/h · Ore non strategiche: ${num(Math.round(oreNonStr))} ore/anno. Denaro netto equivalente slegato dal tuo tempo: pessimistico (20%) = ${euro(valP)}, medio (50%) = ${euro(valM)}, ottimistico (75%) = ${euro(valO)}. Le attività non strategiche sono completamente procedurizzate — quelle ore puoi investirle su crescita e fatturato.`;
+
+  e('l-phrase').innerHTML=`<strong>${co()}</strong> lavora <strong>${num(oreAnnue)} ore/anno</strong>. Di queste, <strong>${num(Math.round(oreNonStr))} sono non strategiche</strong> — attività che un sistema documentato può assorbire completamente. Il valore della tua ora netta è <strong>${euro(valOra)}</strong>. Procedurizzando e documentando le attività non strategiche, liberi ore che puoi reinvestire su ciò che fa crescere davvero l'azienda: nello scenario medio vale <strong>${euro(valM)}/anno</strong> di denaro netto slegato dal tuo tempo.`;
+}
+
+// ════════════════════════════════════════
+// CALC 2 — ONBOARDING
+// ════════════════════════════════════════
+function calcO(){
+  const ass=+e('o-ass').value||0, mesi=+e('o-mesi').value;
+  const hSen=+e('o-hsen').value, cSen=+e('o-csen').value;
+  const usc=+e('o-usc').value||0;
+
+  const giorniAtt=mesi*20;
+  const costoSingolo=giorniAtt*hSen*cSen;
+  const costoAnnuo=costoSingolo*ass;
+  const costoTurnover=costoSingolo*usc;
+
+  // 3 scenari affiancamento con MODIO: pessim 50%, medio 25%, ottim 10% del tempo attuale
+  const giorniP=giorniAtt*0.50, giorniM=giorniAtt*0.25, giorniO=giorniAtt*0.10;
+  const oreRispP=(giorniAtt-giorniP)*hSen*ass, oreRispM=(giorniAtt-giorniM)*hSen*ass, oreRispO=(giorniAtt-giorniO)*hSen*ass;
+  const rispP=(giorniAtt-giorniP)*hSen*cSen*ass;
+  const rispM=(giorniAtt-giorniM)*hSen*cSen*ass;
+  const rispO=(giorniAtt-giorniO)*hSen*cSen*ass;
+  const rispAnnuo=rispM; // scenario medio come riferimento
+
+  const roiP=roiPct(rispP,INVESTIMENTO_MODIO);
+  const roiM=roiPct(rispM,INVESTIMENTO_MODIO);
+  const roiO=roiPct(rispO,INVESTIMENTO_MODIO);
+
+  ST.O={costoSingolo, costoAnnuo, costoTurnover, rispAnnuo, roiP, roiM, roiO};
+
+  setOCard('o-r1', costoSingolo); setOCard('o-r2', costoAnnuo);
+  setOCard('o-r3', costoTurnover);
+  // Card 4: ore risparmiate dal senior (scenario medio)
+  if(e('o-r4')) { e('o-r4').textContent = num(Math.round(oreRispM))+' ore'; e('o-r4').dataset.cur=oreRispM; }
+
+  // Scenari: mostra giorni di affiancamento risultanti
+  if(e('o-roi-p')) e('o-roi-p').textContent = Math.round(giorniP)+' gg';
+  if(e('o-roi-m')) e('o-roi-m').textContent = Math.round(giorniM)+' gg';
+  if(e('o-roi-o')) e('o-roi-o').textContent = Math.round(giorniO)+' gg';
+  if(e('o-s-p-desc')) e('o-s-p-desc').textContent = `Risparmio Senior: ${num(Math.round(oreRispP))} ore/anno (${euro(rispP)})`;
+  if(e('o-s-m-desc')) e('o-s-m-desc').textContent = `Risparmio Senior: ${num(Math.round(oreRispM))} ore/anno (${euro(rispM)})`;
+  if(e('o-s-o-desc')) e('o-s-o-desc').textContent = `Risparmio Senior: ${num(Math.round(oreRispO))} ore/anno (${euro(rispO)})`;
+
+  e('o-roi-note').textContent = `Affiancamento attuale: ${giorniAtt} giorni/persona = ${euro(costoSingolo)} a persona, ${euro(costoAnnuo)}/anno su ${ass} nuovi assunti. Con MODIO: pessimistico ${Math.round(giorniP)}gg (risparmio ${euro(rispP)}/anno), medio ${Math.round(giorniM)}gg (${euro(rispM)}/anno), ottimistico ${Math.round(giorniO)}gg (${euro(rispO)}/anno). Ore liberate dal Senior che può reinvestire in produzione e crescita.`;
+
+  e('o-phrase').innerHTML=`Ogni anno <strong>${co()}</strong> spende <strong>${euro(costoAnnuo)}</strong> per formare nuove persone e altri <strong>${euro(costoTurnover)}</strong> di know-how perso per ogni uscita. Con SOP documentate l'affiancamento Senior scende da <strong>${giorniAtt} giorni</strong> a <strong>${Math.round(giorniM)} giorni</strong> nello scenario medio: <strong>${num(Math.round(oreRispM))} ore/anno</strong> che il Senior può investire su attività che fanno crescere l'azienda.`;
+}
+
+// ════════════════════════════════════════
+// CALC 3 — SCALING
+// ════════════════════════════════════════
+function calcS(){
+  const rif=+e('s-rif').value||0, val=+e('s-val').value||0;
+  const err=+e('s-err').value||0, cerr=+e('s-cerr').value||0;
+
+  const fattRif=rif*val;
+  const costoErr=err*cerr; // già annualizzato
+  const totPerso=fattRif+costoErr;
+
+  // Scenari fissi: 10% pessim, 40% medio, 67% ottim
+  const rP=totPerso*0.10, rM=totPerso*0.40, rO=totPerso*0.67;
+  const recupero=rM; // scenario medio come riferimento
+
+  const roiP=roiPct(rP,INVESTIMENTO_MODIO);
+  const roiM=roiPct(rM,INVESTIMENTO_MODIO);
+  const roiO=roiPct(rO,INVESTIMENTO_MODIO);
+
+  ST.S={fattRif, costoErr, totPerso, recupero, roiP, roiM, roiO};
+
+  setOCard('s-r1', fattRif); setOCard('s-r2', costoErr);
+  setOCard('s-r3', totPerso); setOCard('s-r4', recupero);
+
+  // Show euro values in scenarios
+  if(e('s-roi-p')) e('s-roi-p').textContent = euro(rP);
+  if(e('s-roi-m')) e('s-roi-m').textContent = euro(rM);
+  if(e('s-roi-o')) e('s-roi-o').textContent = euro(rO);
+
+  e('s-roi-note').textContent = `Totale opportunità persa: ${euro(totPerso)}/anno (${euro(fattRif)} fatturato rifiutato + ${euro(costoErr)} costo errori). Recupero stimato con MODIO: pessimistico 10% = ${euro(rP)}, medio 40% = ${euro(rM)}, ottimistico 67% = ${euro(rO)}. La procedurizzazione permette di accettare più lavoro, ridurre gli errori sistemici e difendere i margini.`;
+
+  e('s-phrase').innerHTML=`<strong>${co()}</strong> sta lasciando <strong>${euro(totPerso)}</strong> sul tavolo ogni anno — non per mancanza di domanda, ma per mancanza di sistema. Con processi documentati l'azienda può accettare più lavoro, commettere meno errori e difendere i margini. Recupero stimato (scenario medio): <strong>${euro(rM)}/anno</strong>.`;
+}
+
+// ════════════════════════════════════════
+// CALC 4 — VALORE AZIENDALE
+// ════════════════════════════════════════
+function calcV(){
+  const ebitda=+e('v-ebitda').value||0;
+  const multBase=+e('v-sett').value;
+  const dip=+e('v-dip').value;
+  const proc=+e('v-proc').value;
+
+  // Sconti più granulari e realistici
+  const scontoDip=(dip-1)*0.25;          // scala: 1→0, 5→1.0
+  const scontoProc=(100-proc)*0.008;     // 0% proc → −0.8x, 100% → 0
+
+  const multAtt=Math.max(1.0, multBase-scontoDip-scontoProc);
+
+  // Scenari: 40% / 65% / 85% di riduzione degli sconti
+  const calcMult=(ris)=>Math.max(1.0, multBase-(scontoDip*(1-ris))-(scontoProc*(1-ris)));
+  const multP=calcMult(0.40), multM=calcMult(0.65), multO=calcMult(0.85);
+
+  const valOggi=ebitda*multAtt;
+  const valP=ebitda*multP, valM=ebitda*multM, valO=ebitda*multO;
+  const deltaM=valM-valOggi;
+  const deltaPctM=valOggi>0?(deltaM/valOggi*100):0;
+
+  // ROI% relativo all'incremento / investimento
+  const roiP=roiPct(valP-valOggi+1, INVESTIMENTO_MODIO);
+  const roiM=roiPct(valM-valOggi+1, INVESTIMENTO_MODIO);
+  const roiO=roiPct(valO-valOggi+1, INVESTIMENTO_MODIO);
+
+  ST.V={multAtt, multM:multM, valOggi, valModio:valM, delta:deltaM, deltaPct:deltaPctM, roiP, roiM, roiO};
+
+  e('v-r1').textContent=multAtt.toFixed(1)+'x';
+  e('v-r2').textContent=multM.toFixed(1)+'x';
+  setOCard('v-r3', valOggi); setOCard('v-r4', valM);
+  setOCard('v-r5', deltaM);
+  e('v-r5b').textContent=`+${euro(deltaM)} / +${deltaPctM.toFixed(1)}%`;
+
+  // Scenari come % di incremento valore
+  const pP=valOggi>0?((valP-valOggi)/valOggi*100):0;
+  const pM=valOggi>0?((valM-valOggi)/valOggi*100):0;
+  const pO=valOggi>0?((valO-valOggi)/valOggi*100):0;
+  [['v-roi-p',pP],['v-roi-m',pM],['v-roi-o',pO]].forEach(([id,v])=>{ if(e(id)) e(id).textContent='+'+v.toFixed(0)+'%'; });
+
+  e('v-roi-note').textContent=`Con il multiplo attuale di ${multAtt.toFixed(1)}x l'azienda vale ${euro(valOggi)}. Nello scenario medio (esecuzione MODIO al 65%) il multiplo sale a ${multM.toFixed(1)}x → valore ${euro(valM)} (+${pM.toFixed(0)}%). Nello scenario ottimistico (85%) → ${multO.toFixed(1)}x → ${euro(valO)} (+${pO.toFixed(0)}%).`;
+
+  e('v-phrase').innerHTML=`Oggi <strong>${co()}</strong> vale circa <strong>${euro(valOggi)}</strong> (multiplo ${multAtt.toFixed(1)}x). I due fattori che deprimono il valore sono la dipendenza dal titolare e la mancanza di processi scritti — esattamente quello che MODIO risolve. Con piena esecuzione il valore sale a <strong>${euro(valO)}</strong>. La differenza è <strong>${euro(valO-valOggi)}</strong> — generata da un sistema, non da più lavoro.`;
+}
+
+// ════════════════════════════════════════
+// CALC 5 — KEY-PERSON
+// ════════════════════════════════════════
+function calcK(){
+  const nome=e('k-nome').value.trim()||'La persona chiave';
+  const stip=+e('k-stip').value, proc=+e('k-proc').value/100;
+  const mesi=+e('k-mesi').value, fdip=+e('k-fdip').value/100;
+  const fatt=+e('k-fatt').value||0, num2=+e('k-num').value||1;
+
+  const fatRischio=fatt*fdip;
+  const costoRicerca=stip*0.20;
+  const costoForm=(stip/12)*mesi;
+  const costoProd=fatRischio*(mesi/12)*0.30;   // 30% conservativo
+  const costoKH=fatt*proc*0.04;                // 4% annuo
+
+  const rischioPers=costoRicerca+costoForm+costoProd+costoKH;
+  const rischioTot=rischioPers*num2;
+
+  const indice=(proc*num2);   // 0–5 range
+  const fragIdx=Math.min(1, indice);  // normalizzato 0–1
+
+  // Scenari: riduzione rischio per % know-how trasferito
+  const ridP=rischioTot*0.30, ridM=rischioTot*0.55, ridO=rischioTot*0.80;
+  const roiP=roiPct(ridP,INVESTIMENTO_MODIO);
+  const roiM=roiPct(ridM,INVESTIMENTO_MODIO);
+  const roiO=roiPct(ridO,INVESTIMENTO_MODIO);
+
+  ST.K={rischioPers, rischioTot, fatRischio, costoKH, fragIdx, roiP, roiM, roiO};
+
+  setOCard('k-r1', rischioPers); setOCard('k-r2', fatRischio);
+  setOCard('k-r3', costoKH); setOCard('k-r4', rischioTot);
+  e('k-r4b').textContent = num2>1?`€ totali (${num2} persone)`:'€ totali';
+  setRoi('k-roi-p','k-roi-m','k-roi-o', roiP, roiM, roiO);
+
+  // Popola breakdown calcoli
+  const bd=e('k-breakdown');
+  bd.classList.add('visible');
+  // Costo sostituzione - righe con formula
+  e('kf-ricerca-formula').textContent = `${euro(stip)} × 20%`;
+  e('kf-ricerca').textContent = euro(costoRicerca);
+  e('kf-form-formula').textContent = `(${euro(stip)}/12) × ${mesi} mesi`;
+  e('kf-form').textContent = euro(costoForm);
+  e('kf-prod-formula').textContent = `${euro(fatRischio)} × ${mesi}/12 × 30%`;
+  e('kf-prod').textContent = euro(costoProd);
+  e('kf-kh-formula').textContent = `${euro(fatt)} × ${Math.round(proc*100)}% × 4%`;
+  e('kf-kh').textContent = euro(costoKH);
+  e('kf-sost-total').textContent = euro(rischioPers);
+  // Impatto know-how
+  e('kf-fatt').textContent = euro(fatt);
+  e('kf-proc-pct').textContent = Math.round(proc*100)+'%';
+  e('kf-kh-total').textContent = euro(costoKH);
+  // Rischio totale
+  e('kf-rt-sost').textContent = euro(rischioPers);
+  e('kf-rt-num').textContent = `× ${num2} person${num2===1?'a':'e'}`;
+  e('kf-rt-total').textContent = euro(rischioTot);
+
+  // Gauge needle: 0=gestibile(−90°) → 1=critico(+90°)
+  const deg=-90+(fragIdx*180);
+  e('gaugeNeedle').setAttribute('transform',`rotate(${deg},100,100)`);
+
+  let gClass,gLabel,gDesc;
+  if(fragIdx>=0.65){gClass='r';gLabel='CRITICO';gDesc="L'azienda è esposta a un rischio operativo molto elevato";}
+  else if(fragIdx>=0.35){gClass='o';gLabel='ATTENZIONE';gDesc="Una o due uscite potrebbero creare seri problemi";}
+  else{gClass='g';gLabel='GESTIBILE';gDesc="L'azienda ha una discreta resilienza operativa";}
+  const gl=e('k-glabel'); gl.textContent=gLabel; gl.className='gauge-result-label '+gClass;
+  e('k-gdesc').textContent=gDesc;
+
+  e('k-roi-note').textContent=`Il rischio totale attuale è ${euro(rischioTot)}. Con MODIO: nello scenario pessimistico si riduce di ${euro(ridP)} (${roiP.toFixed(0)}%), nel medio di ${euro(ridM)} (${roiM.toFixed(0)}%), nell'ottimistico di ${euro(ridO)} (${roiO.toFixed(0)}%) — perché il know-how viene trasferito nel sistema e non appartiene più solo alle persone.`;
+
+  e('k-phrase').innerHTML=`Se <strong>${nome}</strong> lasciasse <strong>${co()}</strong> domani, il costo stimato sarebbe <strong>${euro(rischioPers)}</strong> tra selezione, formazione e fatturato a rischio. E ogni anno che i suoi processi restano non documentati costa altri <strong>${euro(costoKH)}</strong> di impatto silenzioso sull'organizzazione. MODIO trasferisce quel know-how dove deve stare: nel sistema — non nelle persone.`;
+}
+
+// ════════════════════════════════════════
+// SUMMARY
+// ════════════════════════════════════════
+function buildSummary(){
+  e('sum-co').textContent=co();
+  e('sum-dt').textContent=fmtDate(TODAY);
+
+  const L=ST.L, O=ST.O, S=ST.S, V=ST.V, K=ST.K;
+
+  e('sum-l1').textContent=L.oreNonStr?num(Math.round(L.oreNonStr))+' ore/anno':'—';
+  e('sum-l2').textContent=L.oreM?num(Math.round(L.oreM))+' ore/anno':'—';
+  e('sum-l3').textContent=L.valM?euro(L.valM)+'/anno':'—';
+
+  e('sum-o1').textContent=O.costoAnnuo!==undefined?euro(O.costoAnnuo):'—';
+  e('sum-o2').textContent=O.costoTurnover!==undefined?euro(O.costoTurnover):'—';
+  // Show "ore risparmiate" in summary for onboarding
+  const mesi=+e('o-mesi').value||4, hSen=+e('o-hsen').value||2, ass=+e('o-ass').value||3;
+  const giorniAtt=mesi*20, giorniM=giorniAtt*0.25;
+  const oreRispM=(giorniAtt-giorniM)*hSen*ass;
+  e('sum-o3').textContent=O.rispAnnuo!==undefined?num(Math.round(oreRispM))+' ore/anno':'—';
+
+  e('sum-s1').textContent=S.fattRif!==undefined?euro(S.fattRif)+'/anno':'—';
+  e('sum-s2').textContent=S.costoErr!==undefined?euro(S.costoErr)+'/anno':'—';
+  e('sum-s3').textContent=S.recupero!==undefined?euro(S.recupero)+'/anno':'—';
+
+  e('sum-v1').textContent=V.valOggi?euro(V.valOggi):'—';
+  e('sum-v2').textContent=V.valModio?euro(V.valModio):'—';
+  e('sum-v3').textContent=V.delta?'+'+euro(V.delta):'—';
+
+  e('sum-k1').textContent=K.rischioPers?euro(K.rischioPers):'—';
+  e('sum-k2').textContent=K.rischioTot?euro(K.rischioTot):'—';
+  const kf=e('sum-k3');
+  if(K.fragIdx!==undefined){
+    if(K.fragIdx>=0.65){kf.textContent='CRITICO';kf.style.color='var(--red)';}
+    else if(K.fragIdx>=0.35){kf.textContent='ATTENZIONE';kf.style.color='var(--orange)';}
+    else{kf.textContent='GESTIBILE';kf.style.color='var(--green)';}
+  }
+
+  const tot12=(L.valM||0)+(O.rispAnnuo||0)+(S.recupero||0);
+  const totVal=V.delta||0, totRis=K.rischioTot||0;
+
+  e('sum-tot1').textContent=euro(tot12);
+  e('sum-tot2').textContent='+'+euro(totVal);
+  e('sum-tot3').textContent=euro(totRis);
+
+  // ROI globale: somma benefici 12m / investimento
+  const benP=tot12*0.50, benM=tot12*0.75, benO=tot12*1.0;
+  const rP=roiPct(benP,INVESTIMENTO_MODIO);
+  const rM=roiPct(benM,INVESTIMENTO_MODIO);
+  const rO=roiPct(benO,INVESTIMENTO_MODIO);
+  [['sum-roi-p',rP],['sum-roi-m',rM],['sum-roi-o',rO]].forEach(([id,v])=>{if(e(id))e(id).textContent=v.toFixed(0)+'%';});
+  e('sum-roi-note').textContent=`Benefici totali stimati nel primo anno: da ${euro(benP)} (pessimistico) a ${euro(benO)} (ottimistico), su un investimento di ${euro(INVESTIMENTO_MODIO)}. Il ROI non include l'incremento del valore aziendale (${euro(totVal)}) né la riduzione del rischio operativo (${euro(totRis)}), che sono valore patrimoniale — non cassa.`;
+}
+
+// ════════════════════════════════════════
+// ALL PHRASES UPDATE
+// ════════════════════════════════════════
+function updateAllPhrases(){ calcL();calcO();calcS();calcV();calcK(); }
+
+// ════════════════════════════════════════
+// PDF EXPORT
+// ════════════════════════════════════════
+function exportPDF(){
+  buildSummary();
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=210, M=16; let y=0;
+
+  // Header bar
+  doc.setFillColor(26,35,50); doc.rect(0,0,W,26,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.setTextColor(212,165,116);
+  doc.text('MODIO',M,15);
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(122,139,168);
+  doc.text('SISTEMA OPERATIVO AZIENDALE',M,20);
+  doc.setFontSize(13); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+  doc.text('ANALISI ROI — '+co().toUpperCase(),W/2,14,{align:'center'});
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(122,139,168);
+  doc.text(fmtDate(TODAY),W/2,20,{align:'center'});
+  y=32;
+
+  function secBar(title,r,g,b){
+    if(y>264){doc.addPage();y=16;}
+    doc.setFillColor(r,g,b); doc.rect(M,y,W-M*2,7,'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(255,255,255);
+    doc.text(title,M+3,y+5); y+=11;
+  }
+  function row(lbl,val,good){
+    if(y>272){doc.addPage();y=16;}
+    doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.setTextColor(80,95,115);
+    doc.text(lbl,M+2,y);
+    doc.setFont('helvetica','bold');
+    if(good===true) doc.setTextColor(39,174,96);
+    else if(good===false) doc.setTextColor(192,57,43);
+    else doc.setTextColor(26,35,50);
+    doc.text(String(val),W-M-2,y,{align:'right'});
+    doc.setDrawColor(220,226,235); doc.line(M,y+2,W-M,y+2);
+    y+=8;
+  }
+  function roiRow(lbl,p,m,o){
+    if(y>268){doc.addPage();y=16;}
+    doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(122,139,168);
+    doc.text(lbl,M+2,y);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(192,57,43); doc.text('Pessim: '+p,M+60,y);
+    doc.setTextColor(230,126,34); doc.text('Medio: '+m,M+90,y);
+    doc.setTextColor(39,174,96); doc.text('Ottim: '+o,M+122,y);
+    y+=7;
+  }
+  function spacer(){y+=3;}
+
+  const L=ST.L,O=ST.O,S=ST.S,V=ST.V,K=ST.K;
+
+  secBar('LIBERTA — Valore ora netta',36,62,99);
+  row('Valore ora netta (utile netto / ore lavorate)',L.valOra?euro(L.valOra):'—',null);
+  row('Ore non strategiche / anno',L.oreNonStr?num(L.oreNonStr)+' ore':'—',false);
+  row('Valore economico liberato (scenario medio)',L.valM?euro(L.valM)+'/anno':'—',true);
+  roiRow('Denaro netto liberato:',
+    L.valP!==undefined?euro(L.valP):'—',
+    L.valM!==undefined?euro(L.valM):'—',
+    L.valO!==undefined?euro(L.valO):'—'); spacer();
+
+  secBar('ONBOARDING — Costo formazione',160,115,40);
+  row('Costo onboarding per persona',O.costoSingolo!==undefined?euro(O.costoSingolo):'—',false);
+  row('Costo onboarding annuo totale',O.costoAnnuo!==undefined?euro(O.costoAnnuo):'—',false);
+  row('Costo turnover anno',O.costoTurnover!==undefined?euro(O.costoTurnover):'—',false);
+  row('Risparmio annuo stimato con MODIO',O.rispAnnuo!==undefined?euro(O.rispAnnuo)+'/anno':'—',true);
+  roiRow('ROI stimato:',
+    O.roiP!==undefined?O.roiP.toFixed(0)+'%':'—',
+    O.roiM!==undefined?O.roiM.toFixed(0)+'%':'—',
+    O.roiO!==undefined?O.roiO.toFixed(0)+'%':'—'); spacer();
+
+  secBar('SCALING — Fatturato perso',40,110,65);
+  row('Fatturato rifiutato / anno',S.fattRif!==undefined?euro(S.fattRif)+'/anno':'—',false);
+  row('Costo errori e ritardi annuo',S.costoErr!==undefined?euro(S.costoErr)+'/anno':'—',false);
+  row('Totale opportunità persa',S.totPerso!==undefined?euro(S.totPerso)+'/anno':'—',false);
+  row('Recupero stimato con MODIO (scenario medio)',S.recupero!==undefined?euro(S.recupero)+'/anno':'—',true);
+  roiRow('Recupero scenari:',
+    S.roiP!==undefined?euro(S.totPerso*0.10):'—',
+    S.roiM!==undefined?euro(S.totPerso*0.40):'—',
+    S.roiO!==undefined?euro(S.totPerso*0.67):'—'); spacer();
+
+  secBar('VALORE AZIENDALE — Multiplo EBITDA',110,70,20);
+  row('Multiplo attuale stimato',V.multAtt!==undefined?V.multAtt.toFixed(1)+'x':'—',false);
+  row('Multiplo con MODIO (scenario medio)',V.multM!==undefined?V.multM.toFixed(1)+'x':'—',true);
+  row('Valore aziendale oggi',V.valOggi?euro(V.valOggi):'—',false);
+  row('Valore aziendale con MODIO',V.valModio?euro(V.valModio):'—',true);
+  row('Incremento di valore',V.delta?'+'+euro(V.delta)+' (+'+V.deltaPct.toFixed(1)+'%)':'—',true);
+  const vP2=V.valOggi>0?((V.valOggi*(1-0.40/1))):0;
+  roiRow('Incr. valore (%):',
+    V.roiP!==undefined?'+'+V.roiP.toFixed(0)+'%':'—',
+    V.roiM!==undefined?'+'+V.roiM.toFixed(0)+'%':'—',
+    V.roiO!==undefined?'+'+V.roiO.toFixed(0)+'%':'—'); spacer();
+
+  secBar('KEY-PERSON RISK — Rischio persona chiave',160,50,50);
+  row('Costo sostituzione per persona chiave',K.rischioPers?euro(K.rischioPers):'—',false);
+  row('Fatturato a rischio immediato',K.fatRischio?euro(K.fatRischio)+'/ anno':'—',false);
+  row('Impatto know-how non documentato',K.costoKH?euro(K.costoKH)+'/anno':'—',false);
+  row('Rischio totale aziendale',K.rischioTot?euro(K.rischioTot):'—',false);
+  const fIdx=K.fragIdx;
+  const fLbl=fIdx>=0.65?'CRITICO':fIdx>=0.35?'ATTENZIONE':fIdx!==undefined?'GESTIBILE':'—';
+  row('Indice di fragilità',fLbl,null);
+  roiRow('Riduzione rischio:',
+    K.roiP!==undefined?K.roiP.toFixed(0)+'%':'—',
+    K.roiM!==undefined?K.roiM.toFixed(0)+'%':'—',
+    K.roiO!==undefined?K.roiO.toFixed(0)+'%':'—'); spacer();
+
+  // TOTAL BOX
+  if(y>240){doc.addPage();y=16;}
+  const tot12=(L.valM||0)+(O.rispAnnuo||0)+(S.recupero||0);
+  doc.setFillColor(26,35,50); doc.rect(M,y,W-M*2,46,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(122,139,168);
+  doc.text('TOTALE VALORE GENERABILE CON MODIO',M+4,y+8); y+=14;
+  [['Risparmio + recupero primi 12 mesi (scenario medio)',euro(tot12)],
+   ['Incremento valore aziendale','+'+euro(V.delta||0)],
+   ['Rischio operativo eliminato',euro(K.rischioTot||0)]].forEach(([l,v])=>{
+    doc.setFont('helvetica','normal'); doc.setTextColor(180,195,215); doc.text(l,M+4,y);
+    doc.setFont('helvetica','bold'); doc.setTextColor(212,165,116); doc.text(v,W-M-4,y,{align:'right'});
+    y+=9;
+  });
+
+  y+=8;
+  if(y>275){doc.addPage();y=16;}
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(122,139,168);
+  doc.text('→ Avviare il programma MODIO entro 30 giorni  |  modiogroup.com',W/2,y,{align:'center'});
+  doc.text('Analisi generata da MODIO ROI Calculator Suite — dati forniti dal prospect',W/2,y+6,{align:'center'});
+
+  doc.save('MODIO_ROI_'+co().replace(/\s+/g,'_')+'_'+TODAY.toISOString().slice(0,10)+'.pdf');
+}
+
+// ════════════════════════════════════════
+// RESET
+// ════════════════════════════════════════
+function resetAll(){
+  if(!confirm('Nuova analisi? I dati attuali verranno cancellati.')) return;
+  e('companyName').value='';
+  const defs={
+    'l-ore':12,'l-gg':6,'l-marg':15,'l-pct':45,'l-fatt':2000000,
+    'o-ass':3,'o-mesi':4,'o-hsen':2,'o-csen':25,'o-usc':2,
+    's-rif':2,'s-val':15000,'s-err':24,'s-cerr':2000,
+    'v-ebitda':300000,'v-sett':4,'v-dip':3,'v-proc':10,
+    'k-stip':45000,'k-proc':60,'k-mesi':6,'k-fdip':30,'k-fatt':2000000,'k-num':1
+  };
+  Object.entries(defs).forEach(([id,v])=>{ if(e(id)) e(id).value=v; });
+  // reset display vals
+  const dvs={'l-ore-v':'12h','l-gg-v':'6gg','l-marg-v':'15%','l-pct-v':'45%',
+             'o-mesi-v':'4 mesi','o-hsen-v':'2h','o-csen-v':'25€',
+             'v-dip-v':'3','v-proc-v':'10%',
+             'k-stip-v':'45.000€','k-proc-v':'60%','k-mesi-v':'6 mesi','k-fdip-v':'30%'};
+  Object.entries(dvs).forEach(([id,v])=>{ if(e(id)) e(id).textContent=v; });
+  e('k-nome').value='';
+  Object.keys(ST).forEach(k=>ST[k]={});
+  showPanel('liberta', document.querySelector('.nav'));
+  updateAllPhrases();
+}
+
+// ── INIT ──
+updateAllPhrases();
+if(typeof lucide !== 'undefined') lucide.createIcons();
+</script>
+</body>
+</html>
